@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+  {% if not torneo %}
+    <h2>No hay torneo activo</h2>
+    <a href="{{ url_for('main.nuevo_torneo') }}" role="button">Crear torneo</a>
+  {% else %}
+    <h2>{{ torneo.nombre }}</h2>
+    <div class="grid">
+      {% for categoria in torneo.categorias %}
+        <article>
+          <h3>{{ categoria.nombre }}</h3>
+          <p>{{ categoria.equipos|length }} equipo(s) · estado: {{ categoria.estado }}</p>
+          <a href="{{ url_for('main.ver_categoria', categoria_id=categoria.id) }}" role="button">Ver categoría</a>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

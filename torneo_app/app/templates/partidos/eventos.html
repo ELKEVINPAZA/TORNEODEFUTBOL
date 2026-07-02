@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Goles y tarjetas{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('partidos.listar', fase_id=partido.fase_id) }}">← Volver a partidos</a></li>
+    </ul>
+  </nav>
+  <h2>{{ partido.equipo_local.nombre }} {{ partido.marcador_local }} - {{ partido.marcador_visitante }} {{ partido.equipo_visitante.nombre }}</h2>
+
+  <form method="post">
+    <div class="grid">
+      <label>Jugador
+        <select name="jugador_id" required>
+          <optgroup label="{{ partido.equipo_local.nombre }}">
+            {% for j in jugadores_local %}<option value="{{ j.id }}">{{ j.nombre }}</option>{% endfor %}
+          </optgroup>
+          <optgroup label="{{ partido.equipo_visitante.nombre }}">
+            {% for j in jugadores_visitante %}<option value="{{ j.id }}">{{ j.nombre }}</option>{% endfor %}
+          </optgroup>
+        </select>
+      </label>
+      <label>Tipo
+        <select name="tipo" required>
+          <option value="gol">Gol</option>
+          <option value="autogol">Autogol</option>
+          <option value="tarjeta_amarilla">Tarjeta amarilla</option>
+          <option value="tarjeta_roja">Tarjeta roja</option>
+        </select>
+      </label>
+      <label>Minuto (opcional)
+        <input type="number" name="minuto" min="0" max="120">
+      </label>
+    </div>
+    <button type="submit">Agregar evento</button>
+  </form>
+
+  <h3>Eventos registrados</h3>
+  <ul>
+    {% for ev in eventos %}
+      <li>{{ ev.minuto or '-' }}' · {{ ev.jugador.nombre }} ({{ ev.jugador.equipo.nombre }}) · {{ ev.tipo }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

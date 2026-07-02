@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block titulo %}{{ categoria.nombre }}{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('main.inicio') }}">← Volver al inicio</a></li>
+    </ul>
+  </nav>
+  <h2>{{ categoria.nombre }}</h2>
+
+  <div class="grid">
+    <a href="{{ url_for('equipos.nuevo_equipo', categoria_id=categoria.id) }}" role="button">+ Agregar equipo</a>
+    <form method="post" action="{{ url_for('main.generar_fixture', categoria_id=categoria.id) }}">
+      <button type="submit" class="secondary">Generar / regenerar fixture de grupos</button>
+    </form>
+  </div>
+
+  <h3>Equipos</h3>
+  <table>
+    <thead><tr><th>Equipo</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+      {% for e in categoria.equipos %}
+        <tr>
+          <td>{{ e.nombre }}</td>
+          <td>
+            {% if e.estado == 'activo' %}
+              <span class="badge badge-activo">Activo</span>
+            {% else %}
+              <span class="badge badge-retirado">Retirado</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('equipos.editar_equipo', equipo_id=e.id) }}">Editar</a> ·
+            <a href="{{ url_for('equipos.jugadores', equipo_id=e.id) }}">Jugadores</a> ·
+            <a href="{{ url_for('contabilidad.resumen', categoria_id=categoria.id) }}">Pagos</a>
+            {% if e.estado == 'activo' %}
+              · <form method="post" style="display:inline" action="{{ url_for('equipos.retirar', equipo_id=e.id) }}"
+                    onsubmit="return confirm('¿Retirar a {{ e.nombre }}? Se aplicará W.O. 3-0 en sus partidos pendientes.');">
+                  <button type="submit" class="contrast outline" style="padding:2px 8px;">Retirar</button>
+                </form>
+            {% else %}
+              · <form method="post" style="display:inline" action="{{ url_for('equipos.reactivar', equipo_id=e.id) }}">
+                  <button type="submit" class="outline" style="padding:2px 8px;">Reactivar</button>
+                </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Fases</h3>
+  <ul>
+    {% for f in categoria.fases %}
+      <li>
+        <a href="{{ url_for('partidos.listar', fase_id=f.id) }}">{{ f.tipo }} ({{ f.estado }})</a>
+        {% if f.bye_equipo %} · <em>{{ f.bye_equipo.nombre }} pasa directo (bye)</em>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <article>
+    <h4>Avance de fases</h4>
+    {% if campeon %}
+      <p>🏆 <strong>Campeón: {{ campeon.nombre }}</strong></p>
+    {% elif categoria.estado == 'grupos' %}
+      {% if listo_para_cerrar_grupos %}
+        <form method="post" action="{{ url_for('main.cerrar_grupos', categoria_id=categoria.id) }}"
+              onsubmit="return confirm('¿Cerrar fase de grupos? Se tomarán los {{ categoria.clasificados_directos }} primeros como clasificados directos y se sorteará el repechaje con el resto.');">
+          <button type="submit">Cerrar grupos y sortear repechaje ({{ categoria.clasificados_directos }} clasifican directo)</button>
+        </form>
+      {% else %}
+        <p><small>Aún hay partidos de grupos sin jugar.</small></p>
+      {% endif %}
+    {% elif fase_lista %}
+      <form method="post" action="{{ url_for('main.avanzar_fase', categoria_id=categoria.id) }}">
+        <input type="hidden" name="tipo_actual" value="{{ fase_lista.tipo }}">
+        <button type="submit">Sortear siguiente ronda (todos los partidos de "{{ fase_lista.tipo }}" ya se jugaron)</button>
+      </form>
+    {% else %}
+      <p><small>Faltan partidos por jugar en la ronda actual ({{ categoria.estado }}).</small></p>
+    {% endif %}
+  </article>
+
+  <h3>Tabla de posiciones</h3>
+  <div class="grid">
+    <a href="{{ url_for('main.descargar_tabla', categoria_id=categoria.id) }}" role="button" class="outline">Descargar Excel</a>
+    <a href="{{ url_for('main.descargar_tabla_imagen', categoria_id=categoria.id) }}" role="button" class="outline">📸 Descargar Imagen</a>
+    <a href="{{ url_for('main.goleadores', categoria_id=categoria.id) }}" role="button" class="outline">Ver goleadores</a>
+    <a href="{{ url_for('main.valla_menos_vencida', categoria_id=categoria.id) }}" role="button" class="outline">Valla menos vencida</a>
+    <a href="{{ url_for('contabilidad.listar_tarjetas', categoria_id=categoria.id) }}" role="button" class="outline">Tarjetas y Sanciones</a>
+  </div>
+
+  <table class="tabla-posiciones">
+    <thead>
+      <tr><th>#</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr>
+    </thead>
+    <tbody>
+      {% for s in tabla %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ s.equipo.nombre }}</td>
+          <td>{{ s.pj }}</td><td>{{ s.pg }}</td><td>{{ s.pe }}</td><td>{{ s.pp }}</td>
+          <td>{{ s.gf }}</td><td>{{ s.gc }}</td><td>{{ s.dg }}</td><td><strong>{{ s.pts }}</strong></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

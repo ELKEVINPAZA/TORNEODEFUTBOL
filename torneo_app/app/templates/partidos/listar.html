@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block titulo %}Partidos · {{ fase.tipo }}{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('main.ver_categoria', categoria_id=fase.categoria_id) }}">← Volver a la categoría</a></li>
+    </ul>
+  </nav>
+  <h2>Partidos · {{ fase.tipo }}</h2>
+  
+  <!-- Filtros y ordenamiento -->
+  <div class="grid" style="margin-bottom: 20px;">
+    <form method="get" style="display: contents;">
+      <label>Filtrar por fecha
+        <input type="date" name="filtro_fecha" value="{{ filtro_fecha }}">
+      </label>
+      <label>Ordenar por
+        <select name="ordenar_por">
+          <option value="fecha" {% if ordenar_por == 'fecha' %}selected{% endif %}>Fecha</option>
+          <option value="jornada" {% if ordenar_por == 'jornada' %}selected{% endif %}>Jornada</option>
+        </select>
+      </label>
+      <label>Orden
+        <select name="orden">
+          <option value="asc" {% if orden == 'asc' %}selected{% endif %}>Ascendente</option>
+          <option value="desc" {% if orden == 'desc' %}selected{% endif %}>Descendente</option>
+        </select>
+      </label>
+      <div style="display: flex; gap: 10px; align-items: flex-end;">
+        <button type="submit">Aplicar</button>
+        <a href="{{ url_for('partidos.listar', fase_id=fase.id) }}" role="button" class="secondary">Limpiar</a>
+      </div>
+    </form>
+  </div>
+  
+  <table>
+    <thead><tr><th>Jornada</th><th>Fecha</th><th>Local</th><th>Resultado</th><th>Visitante</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      {% for p in partidos %}
+        <tr>
+          <td>{{ p.jornada or '-' }}</td>
+          <td>{{ formatear_fecha(p.fecha, 'corta') if p.fecha else '-' }}</td>
+          <td>{{ p.equipo_local.nombre }}</td>
+          <td>
+            {% if p.estado == 'jugado' %}
+              {{ p.marcador_local }} - {{ p.marcador_visitante }}
+            {% elif p.estado in ['wo_local', 'wo_visitante'] %}
+              W.O.
+            {% else %}
+              vs
+            {% endif %}
+          </td>
+          <td>{{ p.equipo_visitante.nombre }}</td>
+          <td>{{ p.estado }}</td>
+          <td>
+            {% if p.estado == 'pendiente' %}
+              <a href="{{ url_for('partidos.cargar_resultado', partido_id=p.id) }}">Cargar resultado</a>
+            {% elif p.estado == 'jugado' %}
+              <a href="{{ url_for('partidos.cargar_resultado', partido_id=p.id) }}" style="margin-right: 10px;">Editar resultado</a>
+              <a href="{{ url_for('partidos.cargar_eventos', partido_id=p.id) }}">Goles / tarjetas</a>
+              {% set es_eliminatoria = fase.tipo not in ['grupos'] %}
+              {% set tiene_vuelta = partidos|selectattr('partido_ida_id', 'equalto', p.id)|list|length > 0 %}
+              {% if es_eliminatoria and p.marcador_local == p.marcador_visitante and not p.es_vuelta and not tiene_vuelta %}
+                {% if p.ganador_definido %}
+                  <br><small>Ganador definido (penales/otro): <strong>{{ p.ganador_definido.nombre }}</strong></small>
+                {% else %}
+                  <br>
+                  <form method="post" action="{{ url_for('partidos.definir_ganador_empate', partido_id=p.id) }}" style="display:inline">
+                    <small>Empató. Definir ganador:</small>
+                    <select name="ganador_id" onchange="this.form.submit()">
+                      <option value="">-- elegir --</option>
+                      <option value="{{ p.equipo_local_id }}">{{ p.equipo_local.nombre }}</option>
+                      <option value="{{ p.equipo_visitante_id }}">{{ p.equipo_visitante.nombre }}</option>
+                    </select>
+                  </form>
+                {% endif %}
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

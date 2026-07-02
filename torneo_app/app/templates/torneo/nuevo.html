@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo torneo{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('main.inicio') }}">← Volver al inicio</a></li>
+    </ul>
+  </nav>
+  <h2>Nuevo torneo</h2>
+  <form method="post">
+    <label>Nombre del torneo
+      <input type="text" name="nombre" required placeholder="1er Torneo de Fútbol 11 - San José de Pileta">
+    </label>
+    <div class="grid">
+      <label>Fecha de inicio <input type="date" name="fecha_inicio"></label>
+      <label>Fecha de fin (estimada) <input type="date" name="fecha_fin"></label>
+    </div>
+    <p><small>Se crearán automáticamente las categorías "Libre" y "Recreativa".</small></p>
+    <button type="submit">Crear torneo</button>
+  </form>
+{% endblock %}

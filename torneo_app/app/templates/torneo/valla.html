@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Valla menos vencida · {{ categoria.nombre }}{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('main.ver_categoria', categoria_id=categoria.id) }}">← Volver a la categoría</a></li>
+    </ul>
+  </nav>
+  <h2>Valla menos vencida · {{ categoria.nombre }}</h2>
+  <div class="grid">
+    <a href="{{ url_for('main.descargar_valla', categoria_id=categoria.id) }}" role="button" class="outline">Descargar Excel</a>
+    <a href="{{ url_for('main.descargar_valla_imagen', categoria_id=categoria.id) }}" role="button" class="outline">📸 Descargar Imagen</a>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>Goles en contra</th></tr></thead>
+    <tbody>
+      {% for s in top %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ s.equipo.nombre }}</td>
+          <td>{{ s.pj }}</td>
+          <td><strong>{{ s.gc }}</strong></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

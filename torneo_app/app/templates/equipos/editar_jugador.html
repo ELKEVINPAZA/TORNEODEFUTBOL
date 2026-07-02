@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Editar Jugador · {{ jugador.nombre }}{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('equipos.jugadores', equipo_id=jugador.equipo_id) }}">← Volver a jugadores</a></li>
+    </ul>
+  </nav>
+  <h2>Editar Jugador</h2>
+  <form method="post">
+    <div class="grid">
+      <input type="text" name="nombre" value="{{ jugador.nombre }}" required>
+      <input type="number" name="numero" placeholder="Número (opcional)" value="{{ jugador.numero or '' }}">
+      <button type="submit">Guardar cambios</button>
+    </div>
+  </form>
+{% endblock %}

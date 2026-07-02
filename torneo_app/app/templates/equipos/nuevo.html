@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo equipo{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('main.ver_categoria', categoria_id=categoria.id) }}">← Volver a la categoría</a></li>
+    </ul>
+  </nav>
+  <h2>Agregar equipo a {{ categoria.nombre }}</h2>
+  <form method="post">
+    <label>Nombre del equipo <input type="text" name="nombre" required></label>
+    <button type="submit">Guardar</button>
+  </form>
+{% endblock %}
