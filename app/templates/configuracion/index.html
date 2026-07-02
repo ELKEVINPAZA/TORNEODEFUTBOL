@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Configuración{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('main.inicio') }}">← Volver al inicio</a></li>
+    </ul>
+  </nav>
+  
+  <h2>⚙️ Configuración del Torneo</h2>
+  
+  <form method="post" action="{{ url_for('configuracion.actualizar') }}">
+    {% for config in configs %}
+      <div style="margin-bottom: 20px;">
+        <label for="config_{{ config.clave }}" style="font-weight: bold;">
+          {{ config.descripcion }}
+        </label>
+        <input 
+          type="number" 
+          id="config_{{ config.clave }}" 
+          name="config_{{ config.clave }}" 
+          value="{{ config.valor }}"
+          style="width: 100%; padding: 8px; margin-top: 5px;"
+          required
+        >
+      </div>
+    {% endfor %}
+    
+    <button type="submit" style="padding: 10px 30px; font-size: 16px;">
+      💾 Guardar Configuración
+    </button>
+  </form>
+{% endblock %}

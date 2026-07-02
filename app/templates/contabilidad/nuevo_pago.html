@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo pago{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('contabilidad.resumen', categoria_id=equipo.categoria_id) }}">← Volver a contabilidad</a></li>
+    </ul>
+  </nav>
+  <h2>Registrar pago · {{ equipo.nombre }}</h2>
+  <form method="post">
+    <div class="grid">
+      <label>Tipo
+        <select name="tipo" required>
+          <option value="inscripcion">Inscripción</option>
+          <option value="abono">Abono</option>
+          <option value="multa_tarjeta">Multa por tarjeta</option>
+          <option value="sancion">Sanción</option>
+        </select>
+      </label>
+      <label>Monto <input type="number" name="monto" step="0.01" required></label>
+      <label>Fecha <input type="date" name="fecha" required></label>
+    </div>
+    <label>Estado
+      <select name="estado" required>
+        <option value="pagado">Pagado</option>
+        <option value="parcial">Parcial</option>
+        <option value="pendiente">Pendiente</option>
+      </select>
+    </label>
+    <label>Descripción (opcional) <input type="text" name="descripcion"></label>
+    <button type="submit">Guardar</button>
+  </form>
+{% endblock %}

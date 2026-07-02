@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}{% if partido.estado == 'jugado' %}Editar resultado{% else %}Cargar resultado{% endif %}{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('partidos.listar', fase_id=partido.fase_id) }}">← Volver a partidos</a></li>
+    </ul>
+  </nav>
+  <h2>{% if partido.estado == 'jugado' %}Editar resultado{% else %}Cargar resultado{% endif %}</h2>
+  <form method="post">
+    <fieldset class="grid">
+      <label>{{ partido.equipo_local.nombre }}
+        <input type="number" name="marcador_local" min="0" required inputmode="numeric" 
+               value="{{ partido.marcador_local if partido.marcador_local is not none else '' }}">
+      </label>
+      <label>{{ partido.equipo_visitante.nombre }}
+        <input type="number" name="marcador_visitante" min="0" required inputmode="numeric"
+               value="{{ partido.marcador_visitante if partido.marcador_visitante is not none else '' }}">
+      </label>
+    </fieldset>
+    <fieldset>
+      <label>Fecha del partido
+        <input type="date" name="fecha" value="{{ formatear_fecha(partido.fecha, 'input') if partido.fecha else '' }}">
+      </label>
+    </fieldset>
+    <button type="submit">{% if partido.estado == 'jugado' %}Actualizar resultado{% else %}Guardar resultado{% endif %}</button>
+  </form>
+{% endblock %}

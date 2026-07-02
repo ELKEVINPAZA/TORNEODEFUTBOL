@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Contabilidad · {{ categoria.nombre }}{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('main.ver_categoria', categoria_id=categoria.id) }}">← Volver a la categoría</a></li>
+    </ul>
+  </nav>
+  <h2>Contabilidad · {{ categoria.nombre }}</h2>
+  <table>
+    <thead><tr><th>Equipo</th><th>Pagado</th><th>Pendiente</th><th></th></tr></thead>
+    <tbody>
+      {% for r in resumen %}
+        <tr>
+          <td>{{ r.equipo.nombre }}</td>
+          <td>${{ "%.0f"|format(r.pagado) }}</td>
+          <td>${{ "%.0f"|format(r.pendiente) }}</td>
+          <td>
+            <a href="{{ url_for('contabilidad.nuevo_pago', equipo_id=r.equipo.id) }}">+ Pago</a> ·
+            <a href="{{ url_for('contabilidad.nueva_sancion', equipo_id=r.equipo.id) }}">+ Sanción</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

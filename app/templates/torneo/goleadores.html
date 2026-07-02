@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Goleadores · {{ categoria.nombre }}{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('main.ver_categoria', categoria_id=categoria.id) }}">← Volver a la categoría</a></li>
+    </ul>
+  </nav>
+  <h2>Goleadores · {{ categoria.nombre }}</h2>
+  <div class="grid">
+    <a href="{{ url_for('main.descargar_goleadores', categoria_id=categoria.id) }}" role="button" class="outline">Descargar Excel</a>
+    <a href="{{ url_for('main.descargar_goleadores_imagen', categoria_id=categoria.id) }}" role="button" class="outline">📸 Descargar Imagen</a>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Jugador</th><th>Equipo</th><th>Goles</th></tr></thead>
+    <tbody>
+      {% for item in top %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ item.jugador.nombre }}</td>
+          <td>{{ item.jugador.equipo.nombre }}</td>
+          <td><strong>{{ item.goles }}</strong></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

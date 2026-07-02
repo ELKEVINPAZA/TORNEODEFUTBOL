@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titulo %}Tarjetas y Sanciones · {{ categoria.nombre }}{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('main.ver_categoria', categoria_id=categoria.id) }}">← Volver a la categoría</a></li>
+    </ul>
+  </nav>
+  <h2>Tarjetas y Sanciones · {{ categoria.nombre }}</h2>
+  
+  <div class="grid" style="margin-bottom: 20px;">
+    <form method="post" action="{{ url_for('contabilidad.migrar_tarjetas_existentes', categoria_id=categoria.id) }}">
+      <button type="submit" class="secondary">🔄 Migrar Tarjetas Existentes</button>
+    </form>
+  </div>
+  
+  {% if sanciones %}
+    <table>
+      <thead>
+        <tr>
+          <th>Equipo</th>
+          <th>Jugador</th>
+          <th>Tipo</th>
+          <th>Monto</th>
+          <th>Partido</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sanciones %}
+          <tr>
+            <td>{{ s.equipo.nombre }}</td>
+            <td>{{ s.jugador.nombre if s.jugador else '-' }}</td>
+            <td>{{ s.tipo }}</td>
+            <td>${{ "%.0f"|format(s.monto) }}</td>
+            <td>
+              {% if s.partido %}
+                {{ s.partido.equipo_local.nombre }} vs {{ s.partido.equipo_visitante.nombre }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td>
+              {% if s.pagada %}
+                <span class="badge badge-activo">Pagada</span>
+              {% else %}
+                <span class="badge badge-retirado">Pendiente</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if not s.pagada %}
+                <form method="post" action="{{ url_for('contabilidad.marcar_sancion_pagada', sancion_id=s.id) }}" style="display: inline;">
+                  <button type="submit" class="secondary" style="padding: 5px 10px; font-size: 12px;">✓ Marcar Pagada</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No hay tarjetas o sanciones registradas aún. Presiona el botón arriba para migrar las tarjetas existentes.</p>
+  {% endif %}
+  
+{% endblock %}

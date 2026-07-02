@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva sanción{% endblock %}
+{% block contenido %}
+  <nav>
+    <ul>
+      <li><a href="{{ url_for('contabilidad.resumen', categoria_id=equipo.categoria_id) }}">← Volver a contabilidad</a></li>
+    </ul>
+  </nav>
+  <h2>Registrar sanción · {{ equipo.nombre }}</h2>
+  <form method="post">
+    <label>Jugador (opcional, si la sanción es a un jugador específico)
+      <select name="jugador_id">
+        <option value="">-- Sanción al equipo --</option>
+        {% for j in equipo.jugadores %}
+          <option value="{{ j.id }}">{{ j.nombre }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tipo de sanción <input type="text" name="tipo" placeholder="Ej. Roja directa, conducta antideportiva" required></label>
+    <label>Monto de multa <input type="number" name="monto" step="0.01" value="0"></label>
+    <button type="submit">Guardar</button>
+  </form>
+{% endblock %}

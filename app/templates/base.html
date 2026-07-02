@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Gestor de Torneo{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    .badge { padding: .15rem .5rem; border-radius: 6px; font-size: .8rem; }
+    .badge-retirado { background: #f0997b; color: #4a1b0c; }
+    .badge-activo { background: #97c459; color: #173404; }
+    table.tabla-posiciones td, table.tabla-posiciones th { text-align: center; }
+    table.tabla-posiciones td:nth-child(2), table.tabla-posiciones th:nth-child(2) { text-align: left; }
+    nav.contenedor { padding: 0.5rem 1rem; }
+  </style>
+</head>
+<body>
+  <nav class="contenedor">
+    <ul><li><a href="{{ url_for('main.inicio') }}"><strong>⚽ Gestor de Torneo</strong></a></li></ul>
+    {% if current_user.is_authenticated %}
+      <ul>
+        <li><a href="{{ url_for('configuracion.index') }}">⚙️ Configuración</a></li>
+        <li><a href="{{ url_for('main.logout') }}">Cerrar Sesión</a></li>
+      </ul>
+    {% endif %}
+  </nav>
+  <main class="container">
+    {% with mensajes = get_flashed_messages() %}
+      {% if mensajes %}
+        {% for m in mensajes %}
+          <article style="padding: .75rem 1rem; margin-bottom: 1rem;">{{ m }}</article>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>
